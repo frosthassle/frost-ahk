@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frost AHK — зимняя сборка для Hassle Online: скачать лаунчер</title>
+<meta name="description" content="Frost AHK — зимняя тема HUD, меню /ahk с биндами, команда /st 1–24 и авто-ремень для Hassle Online 2.0. Скачать лаунчер.">
+<meta property="og:title" content="Frost AHK — зимняя сборка для Hassle Online">
+<meta property="og:description" content="Зимняя тема HUD, биндер /ahk, /st 1–24 и авто-ремень. Скачать установщик.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%238fe0ff'/%3E%3Cpath d='M12 4v16M4.9 8l14.2 8M4.9 16l14.2-8' stroke='%23081730' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg-0: #040d1c;
+    --bg-1: #071830;
+    --bg-2: #0c2448;
+    --panel: rgba(11, 32, 64, 0.72);
+    --line: rgba(140, 205, 255, 0.22);
+    --line-strong: rgba(160, 220, 255, 0.42);
+    --ice: #6fd5ff;
+    --ice-soft: #a9e8ff;
+    --blue: #3a8dff;
+    --violet: #9d8cff;
+    --mint: #7dffd4;
+    --text: #eaf6ff;
+    --muted: #9cc0e6;
+    --dim: #6f93bd;
+    --radius: 22px;
+    --maxw: 1160px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg-0); color: var(--text);
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: var(--ice-soft); text-decoration: none; }
+  a:hover { color: #ffffff; }
+  img { max-width: 100%; display: block; }
+  :focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- шапка ---------- */
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(4, 13, 28, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(140, 205, 255, 0.14);
+  }
+  .site-header .wrap { display: flex; align-items: center; gap: 20px; min-height: 68px; }
+  .brand { display: flex; align-items: center; gap: 11px; color: #fff; font-weight: 800; letter-spacing: 0.08em; font-size: 15px; }
+  .brand svg { width: 34px; height: 34px; flex: none; }
+  .nav { display: flex; gap: 22px; margin-left: auto; font-size: 14.5px; }
+  .nav a { color: #c6e2fb; }
+  .nav a:hover { color: #fff; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    padding: 12px 20px; border-radius: 13px; border: 1px solid transparent;
+    font-weight: 700; font-size: 15px; line-height: 1.15; cursor: pointer; white-space: nowrap;
+    transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    color: #04203c; background: linear-gradient(135deg, #b6eeff 0%, #6fd5ff 45%, #3a8dff 100%);
+    border-color: rgba(220, 245, 255, 0.7);
+    box-shadow: 0 10px 26px rgba(45, 130, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  .btn-primary:hover { filter: brightness(1.08); color: #04203c; }
+  .btn-ghost { color: #d6edff; background: rgba(110, 180, 255, 0.08); border-color: var(--line); }
+  .btn-ghost:hover { background: rgba(110, 190, 255, 0.18); border-color: var(--line-strong); color: #fff; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .site-header .btn { padding: 9px 16px; font-size: 14px; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid rgba(140, 205, 255, 0.12); }
+  .hero-bg { position: absolute; inset: 0; z-index: -2; background: url("assets/hero.jpg") center 38% / cover no-repeat; transform: scale(1.02); }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 18% 20%, rgba(111, 213, 255, 0.26), rgba(111, 213, 255, 0) 52%),
+      radial-gradient(ellipse at 82% 16%, rgba(157, 140, 255, 0.24), rgba(157, 140, 255, 0) 50%),
+      linear-gradient(104deg, rgba(4, 13, 28, 0.95) 0%, rgba(5, 16, 36, 0.86) 46%, rgba(5, 16, 36, 0.42) 100%),
+      linear-gradient(180deg, rgba(4, 13, 28, 0.15) 60%, var(--bg-0) 100%);
+  }
+  .snow {
+    position: absolute; inset: -40% 0 0 0; z-index: -1; pointer-events: none; opacity: 0.75;
+    background-image:
+      radial-gradient(1.6px 1.6px at 8% 12%, #fff 50%, transparent 52%),
+      radial-gradient(1.3px 1.3px at 22% 28%, #dff4ff 50%, transparent 52%),
+      radial-gradient(2px 2px at 35% 8%, #fff 50%, transparent 52%),
+      radial-gradient(1.3px 1.3px at 48% 36%, #cfeaff 50%, transparent 52%),
+      radial-gradient(1.8px 1.8px at 61% 16%, #fff 50%, transparent 52%),
+      radial-gradient(1.2px 1.2px at 74% 42%, #dff4ff 50%, transparent 52%),
+      radial-gradient(1.7px 1.7px at 86% 10%, #fff 50%, transparent 52%),
+      radial-gradient(1.2px 1.2px at 94% 30%, #cfeaff 50%, transparent 52%);
+    background-size: 340px 320px, 290px 280px, 420px 380px, 330px 310px, 380px 360px, 300px 290px, 440px 400px, 360px 340px;
+    animation: snow-fall 26s linear infinite;
+  }
+  @keyframes snow-fall { from { transform: translate3d(18px, 0, 0); } to { transform: translate3d(-26px, 320px, 0); } }
+  @media (prefers-reduced-motion: reduce) { .snow { animation: none; } html { scroll-behavior: auto; } }
+
+  .hero-inner { padding: 92px 0 78px; max-width: 720px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px;
+    padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(140, 205, 255, 0.34);
+    background: rgba(8, 26, 54, 0.62); color: #bfe6ff; font-size: 13px; font-weight: 600; letter-spacing: 0.02em;
+  }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+  h1 { margin: 0 0 18px; font-size: clamp(34px, 5vw, 58px); line-height: 1.06; letter-spacing: -0.02em; font-weight: 800; color: #f5fbff; text-wrap: balance; }
+  h1 span { background: linear-gradient(100deg, #9fe8ff 10%, #6fd5ff 45%, #a79bff 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { margin: 0 0 28px; max-width: 600px; font-size: 17.5px; color: #c4dcf4; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 22px; }
+  .hero-actions .btn { padding: 15px 26px; font-size: 16.5px; border-radius: 15px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 13.5px; }
+  .meta li { display: inline-flex; align-items: center; gap: 7px; }
+  .meta li + li::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #557aa6; margin-right: 12px; }
+  .cfg-hint { margin: 16px 0 0; padding: 10px 14px; border-radius: 12px; border: 1px dashed rgba(255, 208, 130, 0.55); background: rgba(60, 40, 8, 0.5); color: #ffe0ad; font-size: 13px; }
+  .cfg-hint code { color: #fff3d6; }
+
+  /* ---------- секции ---------- */
+  section { padding: 74px 0; }
+  .section-head { max-width: 660px; margin-bottom: 34px; }
+  .kicker { margin: 0 0 8px; color: var(--ice); font-weight: 700; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
+  h2 { margin: 0 0 10px; font-size: clamp(26px, 3.2vw, 38px); line-height: 1.14; letter-spacing: -0.015em; color: #f4fbff; }
+  .section-head p { margin: 0; color: var(--muted); font-size: 16.5px; }
+
+  .features { background: linear-gradient(180deg, var(--bg-0) 0%, #051427 55%, var(--bg-0) 100%); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .card {
+    position: relative; overflow: hidden; padding: 24px 22px 22px; border-radius: var(--radius);
+    background: linear-gradient(165deg, rgba(17, 46, 88, 0.72) 0%, rgba(8, 25, 52, 0.78) 100%);
+    border: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 rgba(220, 245, 255, 0.08);
+  }
+  .card::after {
+    content: ""; position: absolute; right: -34px; top: -34px; width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(111, 213, 255, 0.16), rgba(111, 213, 255, 0) 70%); pointer-events: none;
+  }
+  .card-icon {
+    width: 42px; height: 42px; border-radius: 13px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
+    color: #05203e; background: linear-gradient(145deg, #dff8ff 0%, #8fe0ff 50%, #4aa8ff 100%);
+    box-shadow: 0 8px 20px rgba(45, 125, 255, 0.3);
+  }
+  .card-icon svg { width: 23px; height: 23px; }
+  .card h3 { margin: 0 0 7px; font-size: 17.5px; color: #f2f9ff; }
+  .card p { margin: 0; color: #a8c6e6; font-size: 14.5px; }
+  .card code, .steps code, .faq code { padding: 1px 6px; border-radius: 6px; background: rgba(111, 213, 255, 0.14); color: #c9efff; font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.92em; }
+
+  /* ---------- скриншоты ---------- */
+  .shots { background: #050f20; }
+  .shots-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  figure.shot {
+    margin: 0; border-radius: 20px; overflow: hidden; border: 1px solid var(--line);
+    background: #071830; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+  }
+  figure.shot a { display: block; }
+  figure.shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center top; transition: transform 0.35s ease; }
+  figure.shot:hover img { transform: scale(1.025); }
+  figure.shot figcaption { padding: 13px 18px 14px; color: #b9d6f2; font-size: 14px; border-top: 1px solid rgba(140, 205, 255, 0.12); }
+  figure.shot figcaption b { color: #f2f9ff; font-weight: 600; }
+
+  /* ---------- установка ---------- */
+  .steps { counter-reset: step; display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .steps li {
+    counter-increment: step; position: relative; padding: 18px 22px 18px 72px; border-radius: 16px;
+    background: rgba(11, 32, 64, 0.55); border: 1px solid rgba(140, 205, 255, 0.16); color: #c6dcf3; font-size: 15.5px;
+  }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
+    width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #04203c; background: linear-gradient(145deg, #a9ebff, #58b9ff);
+  }
+  .steps li b { color: #f2f9ff; }
+  .install-note { margin-top: 18px; color: var(--muted); font-size: 14px; }
+
+  /* ---------- FAQ ---------- */
+  .faq { background: #050f20; }
+  .faq-list { display: grid; gap: 10px; max-width: 860px; }
+  details.qa { border-radius: 16px; border: 1px solid rgba(140, 205, 255, 0.16); background: rgba(11, 32, 64, 0.5); }
+  details.qa summary { list-style: none; cursor: pointer; padding: 16px 48px 16px 20px; position: relative; font-weight: 600; color: #e6f4ff; }
+  details.qa summary::-webkit-details-marker { display: none; }
+  details.qa summary::after { content: "+"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: var(--ice); font-size: 22px; font-weight: 400; line-height: 1; }
+  details.qa[open] summary::after { content: "–"; }
+  details.qa .qa-body { padding: 0 20px 18px; color: #a8c6e6; font-size: 15px; }
+  details.qa .qa-body p { margin: 0; }
+
+  /* ---------- подвал ---------- */
+  footer { padding: 44px 0 56px; border-top: 1px solid rgba(140, 205, 255, 0.12); background: #030a16; }
+  .footer-row { display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: center; justify-content: space-between; }
+  .footer-brand { display: flex; align-items: center; gap: 11px; color: #dfefff; font-weight: 700; }
+  .footer-brand svg { width: 28px; height: 28px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px; color: var(--dim); }
+  .footer-note { margin: 18px 0 0; color: #5f83ac; font-size: 12.5px; max-width: 760px; }
+
+  /* ---------- адаптив ---------- */
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .nav { display: none; }
+    .site-header .wrap { min-height: 60px; gap: 10px; }
+    .site-header .btn { margin-left: auto; padding: 8px 13px; font-size: 13px; }
+    .hero-inner { padding: 64px 0 56px; }
+    .hero-bg { background-position: 62% 30%; }
+    .hero::before { background: linear-gradient(180deg, rgba(4, 13, 28, 0.78) 0%, rgba(4, 13, 28, 0.92) 62%, var(--bg-0) 100%); }
+    h1 { font-size: clamp(30px, 9vw, 40px); }
+    .lead { font-size: 16px; }
+    .hero-actions .btn { flex: 1 1 100%; }
+    section { padding: 54px 0; }
+    .grid, .shots-grid { grid-template-columns: minmax(0, 1fr); }
+    .steps li { padding: 16px 16px 16px 62px; }
+    .steps li::before { left: 16px; width: 30px; height: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Frost AHK — наверх">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect width="24" height="24" rx="6" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#e8f9ff"/><stop offset="1" stop-color="#4aa8ff"/></linearGradient></defs><path d="M12 3.5v17M4.6 7.75l14.8 8.5M4.6 16.25l14.8-8.5" stroke="#06213f" stroke-width="1.8" stroke-linecap="round"/></svg>
+      FROST AHK
+    </a>
+    <nav class="nav" aria-label="Разделы страницы">
+      <a href="#features">Возможности</a>
+      <a href="#screens">Скриншоты</a>
+      <a href="#install">Установка</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+    <a class="btn btn-primary" href="https://github.com/YOUR_GITHUB/frost-ahk/releases/latest/download/Frost-AHK-Setup.exe" data-download>Скачать</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-bg" role="presentation"></div>
+    <div class="snow" role="presentation"></div>
+    <div class="wrap">
+      <div class="hero-inner">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Зимняя сборка для Hassle Online 2.0</p>
+        <h1 id="hero-title">Frost AHK — <span>зимний HUD</span>, меню и биндер</h1>
+        <p class="lead">Меняет интерфейс игры под ледяную тему, добавляет бинды по клавишам с командой <code>/ahk</code>, смену времени суток <code>/st 1–24</code> и авто-ремень при посадке в машину. Установка — в один клик из лаунчера.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/YOUR_GITHUB/frost-ahk/releases/latest/download/Frost-AHK-Setup.exe" data-download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
+            Скачать лаунчер
+          </a>
+        </div>
+        <ul class="meta">
+          <li>Windows 10 / 11</li>
+          <li>Версия 1.0.0</li>
+          <li>26,1 МБ</li>
+          <li>Установщик + лаунчер</li>
+        </ul>
+        <p class="cfg-hint" id="cfgHint" hidden>Локальный предпросмотр: чтобы кнопка вела на нужный репозиторий, укажи <code>owner</code> и <code>repo</code> в <code>FROST_CONFIG</code> внутри <code>index.html</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Что внутри</p>
+        <h2 id="features-title">Одна сборка — тема, бинды и плагины</h2>
+        <p>Всё ставится в папку игры автоматически: файлы HUD, Lua-модуль и настройки. Уже установленные моды не затрагиваются.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M12 5.2L10 3.2M12 5.2l2-2M12 18.8l-2 2M12 18.8l2 2M5.6 5.7l.2 2.7M5.6 5.7l2.7-.3M18.4 18.3l-.2-2.7M18.4 18.3l-2.7.3M5.6 18.3l.2-2.7M5.6 18.3l2.7.3M18.4 5.7l-.2 2.7M18.4 5.7l-2.7-.3"/></svg></div>
+          <h3>Зимняя тема всего HUD</h3>
+          <p>Окна, диалоги, кнопки, поля, чат, экран паузы и загрузка в ледяной палитре: тёмно-синее стекло, голубые акценты, свечение и снежинки.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h9M5 18h12"/><circle cx="19" cy="18" r="2.2"/></svg></div>
+          <h3>Меню /ahk и бинды</h3>
+          <p>Команда <code>/ahk</code> в чате открывает конструктор: название, клавиша или сочетание, задержка и строки текста, которые уходят в чат по очереди.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+          <h3>Команда /st 1–24</h3>
+          <p>Меняет время суток в игре: <code>/st 12</code> — полдень, <code>/st 21</code> — вечер. Час фиксируется, даже если сервер присылает своё время.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l2-5h9l3 3h2v4h-2M4 17h3m5 0h5"/><circle cx="8.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></div>
+          <h3>Авто-ремень при посадке</h3>
+          <p>Как только ты садишься в машину, плагин сам нажимает действие ремня — как если бы ты нажал Shift. Включается и выключается в лаунчере.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <h3>Лаунчер и установка</h3>
+          <p>Находит Hassle Online сам, ставит и обновляет файлы, запускает игру кнопкой «Запустить». В установщик уже встроен UE4SS — ничего доустанавливать не нужно.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l6-8 4 5 3-4 5 7z"/><circle cx="17.5" cy="6" r="1.6"/></svg></div>
+          <h3>Зимние пейзажи</h3>
+          <p>Экран паузы и загрузка получили собственные зимние иллюстрации, а прицел заменён аккуратным крестиком.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="shots" id="screens" aria-labelledby="screens-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Как выглядит</p>
+        <h2 id="screens-title">Лаунчер, меню биндов и зимняя тема</h2>
+        <p>Скриншоты сделаны с текущей сборки: тёмно-синий лаунчер, зимнее меню <code>/ahk</code> и тема диалогов игры.</p>
+      </div>
+      <div class="shots-grid">
+        <figure class="shot">
+          <a href="assets/launcher.png" target="_blank" rel="noopener"><img src="assets/launcher.png" alt="Главная страница лаунчера Frost AHK: зимняя картинка, статус игры и кнопка «Запустить»" loading="lazy"></a>
+          <figcaption><b>Лаунчер.</b> Главная: статус игры, зимняя картинка и кнопка «Запустить».</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="assets/menu.png" target="_blank" rel="noopener"><img src="assets/menu.png" alt="Меню /ahk в игре: список биндов с клавишами, задержкой и переключателями" loading="lazy"></a>
+          <figcaption><b>Меню /ahk.</b> Бинды с клавишами, задержкой и переключателями.</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="assets/theme.png" target="_blank" rel="noopener"><img src="assets/theme.png" alt="Зимняя тема на реальных компонентах игры: диалог, кнопки, поле ввода, дропдаун и тултип" loading="lazy"></a>
+          <figcaption><b>Зимняя тема.</b> Диалоги, кнопки, поля и подсказки на компонентах игры.</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="assets/settings.png" target="_blank" rel="noopener"><img src="assets/settings.png" alt="Настройки лаунчера: папка игры, переустановка и переключатели плагинов" loading="lazy"></a>
+          <figcaption><b>Настройки.</b> Папка игры, переустановка и переключатели плагинов.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Установка</p>
+        <h2 id="install-title">Четыре шага — и ты в игре</h2>
+        <p>Установщик и лаунчер — один и тот же файл. Нужны права администратора, потому что игра обычно установлена в Program Files.</p>
+      </div>
+      <ol class="steps">
+        <li><b>Скачай установщик.</b> Нажми «Скачать лаунчер» — скачается файл <code>Frost-AHK-Setup.exe</code>.</li>
+        <li><b>Запусти и разреши права администратора.</b> Лаунчер сам найдёт папку Hassle Online; если игра в другом месте — нажми «Обзор…» и выбери её.</li>
+        <li><b>Нажми «Установить».</b> Если мод уже стоял раньше — открой «Настройки» → «Переустановить»: файлы обновятся до текущей версии.</li>
+        <li><b>Нажми «Запустить».</b> В игре открой чат клавишей <code>F6</code> и введи <code>/ahk</code> — откроется меню биндов. Время суток меняется командой <code>/st 12</code>.</li>
+      </ol>
+      <p class="install-note">Чтобы применить обновление после выхода новой версии, закрой игру, запусти новый <code>Frost-AHK-Setup.exe</code> и нажми «Настройки» → «Переустановить». Бинды и настройки плагинов при этом сохраняются.</p>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Вопросы</p>
+        <h2 id="faq-title">Коротко о главном</h2>
+      </div>
+      <div class="faq-list">
+        <details class="qa">
+          <summary>Откуда скачивается лаунчер?</summary>
+          <div class="qa-body"><p>Кнопка «Скачать лаунчер» всегда отдаёт последнюю опубликованную версию установщика <code>Frost-AHK-Setup.exe</code>.</p></div>
+        </details>
+        <details class="qa">
+          <summary>Что нужно установить заранее?</summary>
+          <div class="qa-body"><p>Только саму Hassle Online 2.0 для Windows. Всё остальное — файлы HUD, Lua-модуль, UE4SS и загрузчик — установщик кладёт в папку игры сам.</p></div>
+        </details>
+        <details class="qa">
+          <summary>Как включать и выключать плагины?</summary>
+          <div class="qa-body"><p>Открой лаунчер → «Настройки» → блок «Плагины». Там переключатели «Авто-шифт (ремень) при посадке в авто», «Команда /st 1–24», «Синий цвет HUD», «Редактор прицела /pricel» и картинка экрана входа. Изменения применяются сразу.</p></div>
+        </details>
+        <details class="qa">
+          <summary>Почему установщик просит права администратора?</summary>
+          <div class="qa-body"><p>Игра обычно находится в <code>C:\Program Files (x86)\HASSLE GAMES\Hassle Online</code>, а запись туда Windows разрешает только с повышенными правами.</p></div>
+        </details>
+        <details class="qa">
+          <summary>Как полностью удалить Frost AHK?</summary>
+          <div class="qa-body"><p>Лаунчер → «Настройки» → «Удалить». Удаляются только файлы Frost AHK: пак HUD, Lua-модуль и строка мода в списке загрузки. UE4SS и другие моды остаются на месте.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-row">
+      <div class="footer-brand">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect width="24" height="24" rx="6" fill="url(#g2)"/><defs><linearGradient id="g2" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#e8f9ff"/><stop offset="1" stop-color="#4aa8ff"/></linearGradient></defs><path d="M12 3.5v17M4.6 7.75l14.8 8.5M4.6 16.25l14.8-8.5" stroke="#06213f" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Frost AHK
+      </div>
+      <nav class="footer-links" aria-label="Ссылки подвала">
+        <a href="#top">Наверх</a>
+      </nav>
+    </div>
+    <p class="footer-note">Frost AHK — фанатская сборка для Hassle Online 2.0. Установщик скачивается по кнопке «Скачать лаунчер». Если скачивание не срабатывает, попробуй позже.</p>
+  </div>
+</footer>
+
+<script>
+  window.FROST_CONFIG = {
+    owner: "YOUR_GITHUB",            // ник или организация (owner)
+    repo: "frost-ahk",               // имя репозитория
+    asset: "Frost-AHK-Setup.exe",    // имя файла установщика
+    version: "1.0.0",
+    size: "26,1 МБ"
+  };
+  (function () {
+    var cfg = window.FROST_CONFIG || {};
+    var owner = cfg.owner || "YOUR_GITHUB";
+    var repo = cfg.repo || "frost-ahk";
+    var host = "";
+    try {
+      host = location.hostname || "";
+      if (/\.github\.io$/i.test(host)) {
+        owner = host.split(".")[0];
+        var seg = location.pathname.split("/").filter(Boolean)[0];
+        if (seg) repo = seg;
+      }
+    } catch (e) {}
+    var base = "https://github.com/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo);
+    var download = base + "/releases/latest/download/" + encodeURIComponent(cfg.asset || "Frost-AHK-Setup.exe");
+    var release = base + "/releases/latest";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-download]"), function (a) { a.href = download; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-release]"), function (a) { a.href = release; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-repo]"), function (a) {
+      a.href = base;
+      if (a.classList.contains("footer-links-link") || a.closest(".footer-links")) a.textContent = "github.com/" + owner + "/" + repo;
+    });
+    var hint = document.getElementById("cfgHint");
+    if (hint && owner === "YOUR_GITHUB" && host.indexOf("github.io") < 0) hint.hidden = false;
+  })();
+</script>
+</body>
+</html>
